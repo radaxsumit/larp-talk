@@ -107,24 +107,6 @@ larp-talk/
 
 ---
 
-## 🌐 Deployment
-
-### Deploy to Vercel (Recommended)
-1. Push your code to a GitHub repository.
-2. Go to [Vercel](https://vercel.com/) and click **"Add New Project"**.
-3. Import your `larp-talk` repository.
-4. Framework Preset will auto-detect as **Vite**.
-5. Click **"Deploy"** — your live site will be ready in seconds!
-
-### Deploy to Netlify
-1. Go to [Netlify](https://www.netlify.com/) and select **"Add new site"** > **"Import an existing project"**.
-2. Connect your GitHub repository.
-3. Build command: `npm run build`
-4. Publish directory: `dist`
-5. Click **"Deploy site"**.
-
----
-
 ## 👤 Author
 
 **Sumit Prajapati**  
