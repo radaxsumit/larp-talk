@@ -9,15 +9,15 @@ export default {
     extend: {
       colors: {
         unprompted: {
-          bg: '#0B0E0D',
-          surface: '#141A18',
+          bg: '#0A0D0F',
+          surface: '#12161A',
           card: 'rgba(255, 255, 255, 0.035)',
-          border: 'rgba(244, 232, 214, 0.1)',
-          ink: '#F4E8D6',
-          muted: 'rgba(244, 232, 214, 0.65)',
-          accent: '#C47A4A',
-          accentHover: '#E0925C',
-          cyan: '#6FC3D8',
+          border: 'rgba(200, 210, 230, 0.1)',
+          ink: '#E8ECF0',
+          muted: 'rgba(232, 236, 240, 0.65)',
+          accent: '#7C6AE8',
+          accentHover: '#9B8DF0',
+          cyan: '#6ABED8',
           crimson: '#E05D5D',
           emerald: '#5CB88A',
         }
@@ -28,8 +28,8 @@ export default {
         mono: ['JetBrains Mono', 'monospace'],
       },
       boxShadow: {
-        'accent-glow': '0 0 28px -2px rgba(196, 122, 74, 0.35)',
-        'cyan-glow': '0 0 28px -2px rgba(111, 195, 216, 0.35)',
+        'accent-glow': '0 0 32px -4px rgba(124, 106, 232, 0.4)',
+        'cyan-glow': '0 0 28px -2px rgba(106, 190, 216, 0.35)',
       }
     },
   },

@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%230B0E0D'/><circle cx='24' cy='24' r='14' stroke='%23C47A4A' stroke-width='2' stroke-dasharray='4 2' fill='none'/><circle cx='24' cy='24' r='7' stroke='%23F4E8D6' stroke-width='2' fill='none'/><circle cx='24' cy='24' r='3' fill='%23C47A4A'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%230A0D0F'/><circle cx='24' cy='24' r='14' stroke='%237C6AE8' stroke-width='2' stroke-dasharray='4 2' fill='none'/><circle cx='24' cy='24' r='7' stroke='%23E8ECF0' stroke-width='2' fill='none'/><circle cx='24' cy='24' r='3' fill='%237C6AE8'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LARP ✦ Unprompted Speaking & Critical Thinking Gym</title>
     <!-- Exact typography pairing from unprompted.cool: Fraunces (Variable Display Serif) + Outfit (Geometric Clean Sans) -->
@@ -12,8 +12,8 @@
     <style>
       body {
         font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-        background-color: #0B0E0D;
-        color: #F4E8D6;
+        background-color: #0A0D0F;
+        color: #E8ECF0;
         overflow: hidden; /* Strict one window-size landing page / zero scroll */
       }
       .font-serif-display {
@@ -40,9 +40,36 @@
       .is-spinning-tick {
         animation: tick-flash 0.08s ease-out;
       }
+      /* Glass shine sweep across spin button */
+      @keyframes shine-sweep {
+        0% {
+          transform: translateX(-120%) skewX(-18deg);
+        }
+        100% {
+          transform: translateX(220%) skewX(-18deg);
+        }
+      }
+      .btn-shine::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(
+          105deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.35) 50%,
+          transparent 80%
+        );
+        transform: translateX(-120%) skewX(-18deg);
+        animation: shine-sweep 3.5s ease-in-out infinite;
+        pointer-events: none;
+        border-radius: inherit;
+      }
     </style>
   </head>
-  <body class="bg-[#0B0E0D] text-[#F4E8D6] antialiased h-screen w-screen overflow-hidden select-none">
+  <body class="bg-[#0A0D0F] text-[#E8ECF0] antialiased h-screen w-screen overflow-hidden select-none">
     <div id="root" class="h-full w-full"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from 'react';
  * - Replaces empty space with an alive, subtle, unnoticeable background presence
  * - Reacts dynamically to mouse proximity (fluid particle dispersion + center vignette)
  * - Accelerates and rotates fast when isSpinning is active, matching reel physics
+ * - Colors tuned to the refined Violet / Cyan / Cool Platinum dark editorial palette
  */
 export default function InteractiveOrbitalDots({ isSpinning = false }) {
   const canvasRef = useRef(null);
@@ -57,7 +58,7 @@ export default function InteractiveOrbitalDots({ isSpinning = false }) {
     const state = stateRef.current;
 
     for (let i = 0; i < PARTICLE_COUNT; i++) {
-      // Final target orbit radius (2 to 3 layered orbital rings)
+      // Final target orbit radius (3 layered orbital rings)
       const ringLayer = i % 3;
       const targetRadius = ringLayer === 0 ? 190 : ringLayer === 1 ? 230 : 270;
       const targetAngle = (i / PARTICLE_COUNT) * Math.PI * 2 + (Math.random() * 0.15);
@@ -66,9 +67,9 @@ export default function InteractiveOrbitalDots({ isSpinning = false }) {
       const scatterX = (Math.random() - 0.5) * state.width * 1.5;
       const scatterY = (Math.random() - 0.5) * state.height * 1.5;
 
-      // Color variation: warm copper, gold, and cream
+      // Color variation tuned to our new palette: Violet, Electric Lilac, Cyan, and Cool Platinum
       const colorType = i % 4;
-      const color = colorType === 0 ? '#C47A4A' : colorType === 1 ? '#E0925C' : colorType === 2 ? '#6FC3D8' : '#F4E8D6';
+      const color = colorType === 0 ? '#7C6AE8' : colorType === 1 ? '#9B8DF0' : colorType === 2 ? '#6ABED8' : '#E8ECF0';
       const baseAlpha = 0.25 + Math.random() * 0.45;
       const size = 1.2 + Math.random() * 1.8;
 
@@ -145,13 +146,13 @@ export default function InteractiveOrbitalDots({ isSpinning = false }) {
       // Smoothly interpolate center darkening
       mouse.currentDarken += (mouse.targetDarken - mouse.currentDarken) * 0.08;
 
-      // 1. Draw Subtle Interactive Center Darkening & Frosted Glass Radial Halo
+      // 1. Draw Subtle Interactive Center Darkening & Frosted Radial Halo
       if (mouse.currentDarken > 0.01 || isSpinning) {
         const haloIntensity = Math.max(mouse.currentDarken * 0.65, isSpinning ? 0.4 : 0);
         const gradient = ctx.createRadialGradient(centerX, centerY, 50, centerX, centerY, 320);
-        gradient.addColorStop(0, `rgba(5, 7, 6, ${0.45 * haloIntensity})`);
-        gradient.addColorStop(0.6, `rgba(11, 14, 13, ${0.25 * haloIntensity})`);
-        gradient.addColorStop(1, 'rgba(11, 14, 13, 0)');
+        gradient.addColorStop(0, `rgba(10, 13, 15, ${0.45 * haloIntensity})`);
+        gradient.addColorStop(0.6, `rgba(18, 22, 26, ${0.25 * haloIntensity})`);
+        gradient.addColorStop(1, 'rgba(10, 13, 15, 0)');
 
         ctx.fillStyle = gradient;
         ctx.beginPath();
@@ -159,9 +160,9 @@ export default function InteractiveOrbitalDots({ isSpinning = false }) {
         ctx.fill();
       }
 
-      // 2. Subtle Outer Orbital Guide Rings (delicate, unnoticeable background presence)
+      // 2. Subtle Outer Orbital Guide Rings (cool platinum, delicate, unnoticeable background presence)
       ctx.save();
-      ctx.strokeStyle = 'rgba(244, 232, 214, 0.025)';
+      ctx.strokeStyle = 'rgba(232, 236, 240, 0.03)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 8]);
       ctx.beginPath();
@@ -211,8 +212,8 @@ export default function InteractiveOrbitalDots({ isSpinning = false }) {
         const finalY = worldY + p.dispY;
 
         // Subtle glow when spinning or near cursor
-        const alphaBoost = isSpinning ? 0.3 : (Math.abs(p.dispX) + Math.abs(p.dispY)) > 1 ? 0.25 : 0;
-        const finalAlpha = Math.min(p.baseAlpha * easedConverge + alphaBoost, 0.9);
+        const alphaBoost = isSpinning ? 0.35 : (Math.abs(p.dispX) + Math.abs(p.dispY)) > 1 ? 0.25 : 0;
+        const finalAlpha = Math.min(p.baseAlpha * easedConverge + alphaBoost, 0.95);
 
         ctx.fillStyle = p.color;
         ctx.globalAlpha = finalAlpha;

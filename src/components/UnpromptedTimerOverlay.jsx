@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, Pause, Square, Mic, MicOff, AlertCircle, CheckCircle, RotateCcw } from 'lucide-react';
-import { FILLER_WORDS } from '../data/topics';
+import { X, Play, Pause, Square, RotateCcw, Sparkles } from 'lucide-react';
 import { playClick, playFanfare, playMechanicalTick } from '../utils/soundEffects';
 
 export default function UnpromptedTimerOverlay({
@@ -13,69 +12,20 @@ export default function UnpromptedTimerOverlay({
 }) {
   const [timeLeft, setTimeLeft] = useState(duration);
   const [isRunning, setIsRunning] = useState(true);
-  const [transcript, setTranscript] = useState('');
-  const [fillerCounts, setFillerCounts] = useState({});
-  const [totalFillers, setTotalFillers] = useState(0);
 
-  const recognitionRef = useRef(null);
   const timerIntervalRef = useRef(null);
 
-  // Initialize Speech Recognition
+  // Initialize Timer on Open or Duration Change
   useEffect(() => {
     if (!isOpen) return;
 
     setTimeLeft(duration);
     setIsRunning(true);
-    setTranscript('');
-    setFillerCounts({});
-    setTotalFillers(0);
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      try {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = 'en-US';
-
-        recognition.onresult = (event) => {
-          let currentText = '';
-          for (let i = 0; i < event.results.length; i++) {
-            currentText += event.results[i][0].transcript + ' ';
-          }
-          handleSpeechText(currentText);
-        };
-
-        recognitionRef.current = recognition;
-        recognition.start();
-      } catch (e) {}
-    }
 
     return () => {
-      if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch (e) {}
-      }
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
   }, [isOpen, duration]);
-
-  const handleSpeechText = (text) => {
-    setTranscript(text);
-    const lower = text.toLowerCase();
-    const counts = {};
-    let total = 0;
-
-    FILLER_WORDS.forEach((word) => {
-      const regex = new RegExp(`\\b${word}\\b`, 'gi');
-      const matches = lower.match(regex);
-      if (matches && matches.length > 0) {
-        counts[word] = matches.length;
-        total += matches.length;
-      }
-    });
-
-    setFillerCounts(counts);
-    setTotalFillers(total);
-  };
 
   // Timer countdown
   useEffect(() => {
@@ -101,36 +51,26 @@ export default function UnpromptedTimerOverlay({
   const togglePause = () => {
     playClick();
     setIsRunning(!isRunning);
-    if (recognitionRef.current) {
-      if (isRunning) {
-        try { recognitionRef.current.stop(); } catch (e) {}
-      } else {
-        try { recognitionRef.current.start(); } catch (e) {}
-      }
-    }
+  };
+
+  const handleReset = () => {
+    playClick();
+    setTimeLeft(duration);
+    setIsRunning(true);
   };
 
   const handleFinish = (natural = false) => {
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch (e) {}
-    }
 
     playFanfare();
 
-    const words = transcript.trim() ? transcript.trim().split(/\s+/).length : 0;
     const elapsed = duration - timeLeft;
-    const wpm = Math.round((words / Math.max(elapsed, 1)) * 60);
 
     onComplete({
       topic,
-      duration: elapsed,
+      duration: elapsed > 0 ? elapsed : duration,
       targetDuration: duration,
-      wordCount: words,
-      wpm: words > 4 ? wpm : 120,
-      totalFillers,
-      fillerCounts,
-      transcript: transcript || 'Spoke live with focused clarity.'
+      naturalFinish: natural
     });
   };
 
@@ -142,54 +82,71 @@ export default function UnpromptedTimerOverlay({
   const timeFormatted = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
   // Circular progress math
-  const radius = 64;
+  const radius = 68;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - ((duration - timeLeft) / duration) * circumference;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0E0D]/90 backdrop-blur-2xl select-none">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A0D0F]/85 backdrop-blur-2xl select-none">
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96 }}
-          className="relative w-full max-w-2xl bg-[#121715] border border-[#F4E8D6]/15 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center text-[#F4E8D6]"
+          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 10 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="relative w-full max-w-2xl bg-[#12161A]/95 border border-white/[0.12] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center text-[#E8ECF0]"
         >
           {/* Close button */}
           <button
             onClick={() => { playClick(); onClose(); }}
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-[#F4E8D6]/60 hover:text-[#F4E8D6] transition-colors"
+            className="absolute top-5 right-5 p-2 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-[#E8ECF0]/60 hover:text-[#E8ECF0] transition-colors"
+            title="Close Timer"
           >
             <X className="w-4 h-4" />
           </button>
 
           {/* Topic Title in Fraunces Serif */}
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#C47A4A] mb-1">
-            SPEAKING CHALLENGE
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl text-[#F4E8D6] font-normal mb-6">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#7C6AE8] animate-pulse" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#7C6AE8]">
+              SPEAKING CHALLENGE
+            </span>
+          </div>
+
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#E8ECF0] font-normal tracking-tight mb-2">
             {topic.word}
           </h2>
 
+          <p className="text-xs sm:text-sm font-sans text-[#E8ECF0]/65 max-w-lg mb-6 leading-relaxed">
+            "{topic.prompt}"
+          </p>
+
           {/* Giant Circular Countdown Timer */}
-          <div className="relative w-44 h-44 flex items-center justify-center mb-6">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
+          <div className="relative w-48 h-48 flex items-center justify-center mb-6">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 170 170">
               {/* Background ring */}
               <circle
-                cx="80"
-                cy="80"
+                cx="85"
+                cy="85"
                 r={radius}
                 className="stroke-white/[0.08]"
                 strokeWidth="5"
                 fill="none"
               />
-              {/* Animated Progress ring */}
+              {/* Animated Progress ring in vibrant violet / cyan gradient */}
+              <defs>
+                <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#9B8DF0" />
+                  <stop offset="100%" stopColor="#7C6AE8" />
+                </linearGradient>
+              </defs>
               <circle
-                cx="80"
-                cy="80"
+                cx="85"
+                cy="85"
                 r={radius}
-                className="stroke-[#C47A4A] transition-all duration-300"
-                strokeWidth="5"
+                stroke="url(#timerGradient)"
+                className="transition-all duration-300"
+                strokeWidth="5.5"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
                 strokeLinecap="round"
@@ -199,52 +156,56 @@ export default function UnpromptedTimerOverlay({
 
             {/* Countdown Digits */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-serif text-4xl sm:text-5xl font-light text-[#F4E8D6] tracking-tight">
+              <span className="font-serif text-4xl sm:text-5xl font-light text-[#E8ECF0] tracking-tight">
                 {timeFormatted}
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#F4E8D6]/50 mt-1">
+              <span className={`text-[10px] font-mono uppercase tracking-widest mt-1.5 px-2 py-0.5 rounded-full ${
+                isRunning
+                  ? 'text-[#7C6AE8] bg-[#7C6AE8]/15 font-semibold'
+                  : 'text-[#E8ECF0]/40 bg-white/[0.05]'
+              }`}>
                 {isRunning ? 'SPEAK.' : 'PAUSED'}
               </span>
             </div>
           </div>
 
           {/* 3-Stage Speech Arc Guidance */}
-          <div className="grid grid-cols-3 gap-2.5 w-full text-left mb-6 max-w-lg">
-            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs">
-              <span className="font-mono text-[10px] text-[#C47A4A] uppercase tracking-wider block mb-0.5">
-                01. WHAT?
-              </span>
-              <p className="text-[11px] text-[#F4E8D6]/70 leading-snug">{topic.arc.what}</p>
+          {topic.arc && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full text-left mb-7 max-w-xl">
+              <div className="p-3 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.1] text-xs shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+                <span className="font-mono text-[10px] text-[#7C6AE8] uppercase tracking-wider block mb-1">
+                  01. WHAT?
+                </span>
+                <p className="text-[11px] text-[#E8ECF0]/75 leading-relaxed">{topic.arc.what}</p>
+              </div>
+              <div className="p-3 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.1] text-xs shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+                <span className="font-mono text-[10px] text-[#7C6AE8] uppercase tracking-wider block mb-1">
+                  02. SO WHAT?
+                </span>
+                <p className="text-[11px] text-[#E8ECF0]/75 leading-relaxed">{topic.arc.soWhat}</p>
+              </div>
+              <div className="p-3 rounded-2xl bg-white/[0.04] backdrop-blur-xl border border-white/[0.1] text-xs shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
+                <span className="font-mono text-[10px] text-[#7C6AE8] uppercase tracking-wider block mb-1">
+                  03. NOW WHAT?
+                </span>
+                <p className="text-[11px] text-[#E8ECF0]/75 leading-relaxed">{topic.arc.nowWhat}</p>
+              </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs">
-              <span className="font-mono text-[10px] text-[#C47A4A] uppercase tracking-wider block mb-0.5">
-                02. SO WHAT?
-              </span>
-              <p className="text-[11px] text-[#F4E8D6]/70 leading-snug">{topic.arc.soWhat}</p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs">
-              <span className="font-mono text-[10px] text-[#C47A4A] uppercase tracking-wider block mb-0.5">
-                03. NOW WHAT?
-              </span>
-              <p className="text-[11px] text-[#F4E8D6]/70 leading-snug">{topic.arc.nowWhat}</p>
-            </div>
-          </div>
+          )}
 
-          {/* Real-time Filler Word Detector Pill */}
-          <div className="flex items-center gap-2 mb-6 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono">
-            <span className="text-[#F4E8D6]/60">Verbal Crutches:</span>
-            <span className={`font-bold px-2 py-0.5 rounded ${
-              totalFillers === 0 ? 'text-[#5CB88A] bg-[#5CB88A]/10' : 'text-[#E05D5D] bg-[#E05D5D]/20 animate-pulse'
-            }`}>
-              {totalFillers} detected
-            </span>
-          </div>
-
-          {/* Controls */}
+          {/* Clean Controls (No Audio Rec / Pure Distraction-Free Timer) */}
           <div className="flex items-center gap-3">
             <button
+              onClick={handleReset}
+              className="p-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-[#E8ECF0]/70 hover:text-[#E8ECF0] transition-colors"
+              title="Reset Timer"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+
+            <button
               onClick={togglePause}
-              className="px-6 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-[#F4E8D6]/20 text-xs font-mono tracking-wider transition-colors flex items-center gap-2"
+              className="px-6 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.15] text-xs font-mono tracking-wider transition-colors flex items-center gap-2"
             >
               {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{isRunning ? 'PAUSE' : 'RESUME'}</span>
@@ -252,10 +213,10 @@ export default function UnpromptedTimerOverlay({
 
             <button
               onClick={() => handleFinish(false)}
-              className="px-6 py-2.5 rounded-full bg-[#C47A4A] hover:bg-[#E0925C] text-[#0B0E0D] text-xs font-mono font-bold tracking-wider transition-colors shadow-accent-glow flex items-center gap-2"
+              className="btn-shine relative overflow-hidden px-7 py-2.5 rounded-full bg-gradient-to-b from-[#9B8DF0] to-[#7C6AE8] hover:from-[#ADA0F5] hover:to-[#8E7FF0] text-[#0A0D0F] text-xs font-mono font-bold tracking-wider transition-all shadow-accent-glow flex items-center gap-2 active:scale-95"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
-              <span>FINISH & AUDIT</span>
+              <span>FINISH & COMPLETE</span>
             </button>
           </div>
         </motion.div>

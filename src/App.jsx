@@ -52,21 +52,21 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0B0E0D] text-[#F4E8D6] flex flex-col relative select-none">
-      {/* 1. Cinematic Gradient Mesh Background (Matching unprompted.cool) */}
+    <div className="h-screen w-screen overflow-hidden bg-[#0A0D0F] text-[#E8ECF0] flex flex-col relative select-none">
+      {/* 1. Cinematic Gradient Mesh Background */}
       <div
         className="absolute inset-0 pointer-events-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 65% 55% at 15% 18%, rgba(196, 122, 74, 0.14), transparent 70%),
-            radial-gradient(ellipse 55% 45% at 85% 18%, rgba(111, 195, 216, 0.08), transparent 70%),
-            radial-gradient(ellipse 50% 50% at 50% 90%, rgba(255, 255, 255, 0.02), transparent 70%)
+            radial-gradient(ellipse 65% 55% at 15% 18%, rgba(124, 106, 232, 0.10), transparent 70%),
+            radial-gradient(ellipse 55% 45% at 85% 18%, rgba(106, 190, 216, 0.06), transparent 70%),
+            radial-gradient(ellipse 50% 50% at 50% 90%, rgba(255, 255, 255, 0.015), transparent 70%)
           `
         }}
         aria-hidden="true"
       />
 
-      {/* 2. Interactive Orbital Particle Dots Background (Starts scattered, forms circle, reacts to cursor & spin) */}
+      {/* 2. Interactive Orbital Particle Dots Background */}
       <InteractiveOrbitalDots isSpinning={isSpinning} />
 
       {/* 3. Top Header & Mode / Niche Switcher */}
