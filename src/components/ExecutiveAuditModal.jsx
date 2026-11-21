@@ -20,7 +20,7 @@ export default function ExecutiveAuditModal({
     naturalFinish = true
   } = sessionData;
 
-  const shareText = `[LARP IMPROMPTU SESSION]\nTopic: "${topic?.word || 'Practice'}"\nDelivered: ${duration}s / ${targetDuration}s\nFramework: 3-Stage Arc (What? So What? Now What?)\nPractice Gym: LARP`;
+  const shareText = `[LARP-TALK IMPROMPTU SESSION]\nTopic: "${topic?.word || 'Practice'}"\nDelivered: ${duration}s / ${targetDuration}s\nFramework: 3-Stage Arc (What? So What? Now What?)\nPractice Gym: LARP-Talk`;
 
   const handleCopy = () => {
     playPop();

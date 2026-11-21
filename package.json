@@ -1,7 +1,10 @@
 {
-  "name": "larp-app",
+  "name": "larp-talk",
   "private": true,
   "version": "1.0.0",
+  "description": "LARP-Talk — Impromptu Speaking & Critical Thinking Gym",
+  "author": "Sumit Prajapati",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "clsx": "^2.1.1",
     "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
     "framer-motion": "^12.4.7",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",

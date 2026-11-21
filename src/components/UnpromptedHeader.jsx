@@ -50,10 +50,10 @@ export default function UnpromptedHeader({
           <span>{streak} DAY STREAK</span>
         </div>
 
-        {/* Center: LARP Brand + Creator Credit */}
+        {/* Center: LARP-Talk Brand + Creator Credit */}
         <div className="flex items-center gap-2.5">
           <span className="font-serif text-2xl sm:text-3xl font-normal tracking-tight text-[#E8ECF0]">
-            LARP
+            LARP-Talk
           </span>
 
           {/* User's Instagram Handle Pill */}
