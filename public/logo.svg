@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#12161A" />
+      <stop offset="100%" stop-color="#0A0D0F" />
+    </linearGradient>
+    <linearGradient id="headGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ADA0F5" />
+      <stop offset="60%" stop-color="#7C6AE8" />
+      <stop offset="100%" stop-color="#6ABED8" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C6AE8" />
+      <stop offset="100%" stop-color="#6ABED8" />
+    </linearGradient>
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Dark Rounded Badge Container -->
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1.5"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#7C6AE8" fill-opacity="0.06"/>
+
+  <!-- Stylized Larping Speaking Silhouette (Profile) -->
+  <g filter="url(#subtleGlow)">
+    <!-- Speaking Head Silhouette -->
+    <path
+      d="M21 16 C 15.5 16, 12 20.2, 12 26 C 12 33, 15 37, 16 41 C 16.8 44.5, 17 48, 17 50 L 26 50 C 26 46, 26 43, 27 41 C 29.5 41, 32 39.5, 33 37.5 C 33.6 36.2, 32.5 35.5, 31 35 C 31.8 33.8, 32.6 33, 31.8 31.8 C 30.5 30, 31 29, 34.5 28 C 36 27.6, 36.5 26.5, 35 25.5 C 33 24.2, 33 21, 30.5 18.5 C 28 16.5, 24.5 16, 21 16 Z"
+      fill="url(#headGrad)"
+    />
+
+    <!-- Sound / Speech Waves Radiating Outward (🗣️ inspired) -->
+    <!-- Wave 1 (Inner Arc) -->
+    <path
+      d="M39 27.5 C 41 29.5, 41 33.5, 39 35.5"
+      stroke="url(#waveGrad)"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <!-- Wave 2 (Middle Arc) -->
+    <path
+      d="M44.5 24 C 48 27.5, 48 35.5, 44.5 39"
+      stroke="url(#waveGrad)"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      fill="none"
+    />
+    <!-- Wave 3 (Outer Arc) -->
+    <path
+      d="M50.5 20.5 C 55.5 25, 55.5 37.5, 50.5 42"
+      stroke="url(#waveGrad)"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-opacity="0.85"
+      fill="none"
+    />
+
+    <!-- Articulation Sparkle Node -->
+    <circle cx="39" cy="31.5" r="1.5" fill="#6ABED8" />
+  </g>
+</svg>

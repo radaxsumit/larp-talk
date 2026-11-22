@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import UnpromptedHeader from './components/UnpromptedHeader';
 import UnpromptedReel from './components/UnpromptedReel';
 import UnpromptedTimerOverlay from './components/UnpromptedTimerOverlay';
 import ExecutiveAuditModal from './components/ExecutiveAuditModal';
 import CustomScenarioModal from './components/CustomScenarioModal';
+import HowItWorksModal from './components/HowItWorksModal';
+import FeedbackModal from './components/FeedbackModal';
 import InteractiveOrbitalDots from './components/InteractiveOrbitalDots';
 import { TOPICS } from './data/topics';
 import { getMuted, setMuted, playPop } from './utils/soundEffects';
@@ -12,7 +14,6 @@ export default function App() {
   const [mode, setMode] = useState('off_cuff'); // 'off_cuff' | 'deep_thinker' | 'larp'
   const [niche, setNiche] = useState('all');
   const [isMuted, setIsMutedState] = useState(getMuted());
-  const [streak, setStreak] = useState(7);
   const [isSpinning, setIsSpinning] = useState(false);
 
   // Active Timer / Speaking State
@@ -20,12 +21,18 @@ export default function App() {
   const [activeTimerTopic, setActiveTimerTopic] = useState(null);
   const [activeTimerDuration, setActiveTimerDuration] = useState(60);
 
-  // Audit Report State
+  // Audit / Round Complete Modal State
   const [isAuditOpen, setIsAuditOpen] = useState(false);
   const [sessionAuditData, setSessionAuditData] = useState(null);
 
   // Custom Scenario Modal
   const [isCustomOpen, setIsCustomOpen] = useState(false);
+
+  // How It Works / Onboarding 3-Card Modal
+  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+
+  // Feedback / Suggestion Modal
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
   const handleToggleMute = () => {
     const next = !isMuted;
@@ -44,7 +51,6 @@ export default function App() {
     setIsTimerOpen(false);
     setSessionAuditData(sessionData);
     setIsAuditOpen(true);
-    setStreak((prev) => prev + 1);
   };
 
   const handleCreateCustom = (newTopic) => {
@@ -69,7 +75,7 @@ export default function App() {
       {/* 2. Interactive Orbital Particle Dots Background */}
       <InteractiveOrbitalDots isSpinning={isSpinning} />
 
-      {/* 3. Top Header & Mode / Niche Switcher */}
+      {/* 3. Top Header: Logo, Brand, Creator, How It Works, Feedback, Mode Switcher & Audio */}
       <UnpromptedHeader
         mode={mode}
         onModeChange={(m) => setMode(m)}
@@ -77,10 +83,11 @@ export default function App() {
         onNicheChange={(n) => setNiche(n)}
         isMuted={isMuted}
         onToggleMute={handleToggleMute}
-        streak={streak}
+        onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
+        onOpenFeedback={() => setIsFeedbackOpen(true)}
       />
 
-      {/* 4. The Unprompted Centerpiece Spin Reel (Single Window Size, Zero Scroll) */}
+      {/* 4. The Centerpiece Spin Reel with Timeline Progress Line (30s to 15m) */}
       <main className="flex-1 flex flex-col justify-between items-center relative z-10 overflow-hidden">
         <UnpromptedReel
           mode={mode}
@@ -88,6 +95,7 @@ export default function App() {
           onNicheChange={(n) => setNiche(n)}
           onStartTimer={handleStartTimer}
           onOpenCustomModal={() => setIsCustomOpen(true)}
+          onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
           isMuted={isMuted}
           onToggleMute={handleToggleMute}
           onSpinStateChange={(spinning) => setIsSpinning(spinning)}
@@ -103,7 +111,7 @@ export default function App() {
         onComplete={handleTimerComplete}
       />
 
-      {/* 6. Performance Audit & Debrief Modal */}
+      {/* 6. Clean Session Complete / Debrief Modal */}
       <ExecutiveAuditModal
         isOpen={isAuditOpen}
         onClose={() => setIsAuditOpen(false)}
@@ -118,6 +126,18 @@ export default function App() {
         isOpen={isCustomOpen}
         onClose={() => setIsCustomOpen(false)}
         onCreateScenario={handleCreateCustom}
+      />
+
+      {/* 8. How It Works: 3-Card Visual Modal with Animations & Share Feature */}
+      <HowItWorksModal
+        isOpen={isHowItWorksOpen}
+        onClose={() => setIsHowItWorksOpen(false)}
+      />
+
+      {/* 9. Feedback & Improvement Suggestion Modal */}
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
       />
     </div>
   );

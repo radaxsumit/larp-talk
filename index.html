@@ -2,11 +2,11 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' rx='12' fill='%230A0D0F'/><circle cx='24' cy='24' r='14' stroke='%237C6AE8' stroke-width='2' stroke-dasharray='4 2' fill='none'/><circle cx='24' cy='24' r='7' stroke='%23E8ECF0' stroke-width='2' fill='none'/><circle cx='24' cy='24' r='3' fill='%237C6AE8'/></svg>" />
+    <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="LARP-Talk — Impromptu Speaking & Critical Thinking Gym. Practice spontaneous thinking and clear communication playfully." />
+    <meta name="description" content="LarpTalk — Impromptu speaking gym & articulation simulator. Spin random topics, speak out loud with zero prep, and master thinking on your feet." />
     <meta name="author" content="Sumit Prajapati" />
-    <title>LARP-Talk ✦ Impromptu Speaking & Critical Thinking Gym</title>
+    <title>LarpTalk ✦ Impromptu Speaking & Articulation Simulator</title>
     <!-- Typography pairing: Fraunces (Variable Display Serif) + Outfit (Geometric Clean Sans) + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,33 +41,6 @@
       }
       .is-spinning-tick {
         animation: tick-flash 0.08s ease-out;
-      }
-      /* Glass shine sweep across spin button */
-      @keyframes shine-sweep {
-        0% {
-          transform: translateX(-120%) skewX(-18deg);
-        }
-        100% {
-          transform: translateX(220%) skewX(-18deg);
-        }
-      }
-      .btn-shine::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 45%;
-        height: 100%;
-        background: linear-gradient(
-          105deg,
-          transparent 20%,
-          rgba(255, 255, 255, 0.35) 50%,
-          transparent 80%
-        );
-        transform: translateX(-120%) skewX(-18deg);
-        animation: shine-sweep 3.5s ease-in-out infinite;
-        pointer-events: none;
-        border-radius: inherit;
       }
     </style>
   </head>

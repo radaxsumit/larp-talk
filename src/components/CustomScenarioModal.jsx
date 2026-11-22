@@ -151,7 +151,7 @@ export default function CustomScenarioModal({
               </button>
               <button
                 type="submit"
-                className="btn-shine relative overflow-hidden px-6 py-2.5 rounded-full bg-gradient-to-b from-[#9B8DF0] to-[#7C6AE8] text-[#0A0D0F] font-sans font-semibold text-xs tracking-wider shadow-accent-glow"
+                className="px-6 py-2.5 rounded-full bg-[#7C6AE8] hover:bg-[#8E7FF0] text-white font-sans font-semibold text-xs tracking-wider transition-colors shadow-sm"
               >
                 LOAD TOPIC
               </button>

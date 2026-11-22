@@ -1,32 +1,33 @@
-# LARP-Talk ✦ Impromptu Speaking & Critical Thinking Gym
+# LarpTalk ✦ Impromptu Speaking & Articulation Simulator
 
-> A single-page, zero-scroll web application built to train spontaneous thinking, articulation, and impromptu communication under a disciplined, gamified frame.
+> A single-page, zero-scroll web application built to train spontaneous thinking, clear articulation, and impromptu public speaking under an engaging, distraction-free frame.
 
-![LARP-Talk Preview](https://img.shields.io/badge/Status-Production%20Ready-7C6AE8?style=for-the-badge)
+![LarpTalk Preview](https://img.shields.io/badge/Status-Production%20Ready-7C6AE8?style=for-the-badge)
 ![Tech Stack](https://img.shields.io/badge/Stack-React%20%7C%20Tailwind%20%7C%20Framer%20Motion-6ABED8?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-E8ECF0?style=for-the-badge)
 
 ---
 
-## ⚡ Overview
+## ⚡ What is LarpTalk?
 
-**LARP-Talk** is an interactive verbal sparring and communication gym inspired by editorial typography and physics-based reels. It helps users:
-- Conquer overthinking and hesitation through spontaneous speaking reps.
-- Structure ideas on the fly using the universal **3-Part Speech Arc** (`01. What?` → `02. So What?` → `03. Now What?`).
-- Build daily consistency through streak tracking and focused time constraints.
+**LarpTalk** is an interactive verbal sparring and articulation simulator. It eliminates stage fright and verbal hesitation by providing surprise topics, a rapid countdown timer, and structured speaking frameworks:
+- **Zero Preparation**: Spin a topic and start speaking aloud immediately for 60 seconds.
+- **Master Thinking on Your Feet**: Structure your ideas spontaneously with the **3-Part Speech Arc** (`01. What?` → `02. So What?` → `03. Now What?`).
+- **Eliminate Verbal Fillers**: Repetitive short reps train your brain to speak smoothly without "um", "uh", or awkward pauses.
 
 ---
 
 ## ✨ Features
 
+- **Iconic Speaking Person Logo (🗣️)**: Custom SVG identity representing impromptu voice and verbal resonance.
 - **Physics-Based Reel Spinner**: Cubic ease-out ticker with real-time Web Audio API mechanical synthesis and landing chimes (zero external audio files).
-- **Zero Scrolling / Single Viewport**: Engineered to fit strictly in `100vh` for complete focus with no distractions.
-- **Interactive Orbital Particle Canvas**: Dual orbital ring particle system that starts scattered, converges into an orbiting ring, reacts fluidly to mouse proximity, and accelerates during spins.
-- **Distraction-Free Speaking Timer**: Circular SVG countdown timer with smooth progress ring, speech arc prompts, and quick duration selectors (`30s`, `1m`, `1.5m`, `2m`).
-- **Context Tooltips**: Hover over any topic heading to reveal relatable context explanations and talking angles.
+- **Zero Scrolling / Single Viewport**: Clean vertical alignment with elevated, comfortable action controls and breathing room on all screen resolutions.
+- **Celestial Orbital Particle System**: Dynamic responsive multi-layered orbits with counter-rotating astrolabe rings, core breathing nebula aura, quantum particles, and spin shockwaves.
+- **Interactive "How It Works" Onboarding**: Instant 3-step walkthrough explaining what LarpTalk is and how to practice.
+- **Clean Round Complete Debrief**: Straightforward post-session card with time spoken, practice confirmation, and actionable articulation tips (zero confusing jargon).
+- **Speaking Countdown Timer**: Circular SVG timer with progress ring and instant arc guidance.
 - **Niche Categorization**: Filter topics across *Everyday & Relatable*, *Startups & Executive*, *Psychology & Stoicism*, *High-Stakes Friction*, and *Critical Thinking*.
-- **Custom Scenario Forge**: Add your own custom practice topics and speech arcs dynamically.
-- **Post-Session Audit**: Clean debrief modal detailing round metrics, streak count, and copyable session summaries.
+
 
 ---
 
