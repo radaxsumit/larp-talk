@@ -65,6 +65,7 @@ export default function App() {
     const steps = still ? 1 : Math.floor(16 + power * 14);
     const startedAt = performance.now();
     let shown = -1;
+    window.scrollTo(0, 0);
     setDrawing(true);
     setHasDrawn(true);
 
@@ -107,7 +108,11 @@ export default function App() {
     startRound(minutes * 60, mode === 'deep_thinker');
   };
   // Focus lands on Pause, so a stray Space pauses rather than ends the round
-  useEffect(() => { if (live) pauseRef.current?.focus({ preventScroll: true }); }, [live]);
+  useEffect(() => {
+    if (!live) return;
+    window.scrollTo(0, 0);
+    pauseRef.current?.focus({ preventScroll: true });
+  }, [live]);
 
   const toggleMute = () => {
     setMuted(!muted);

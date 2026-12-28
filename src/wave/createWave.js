@@ -95,7 +95,7 @@ export function createWave(canvas) {
 
   function resize() {
     width = window.innerWidth;
-    height = window.innerHeight;
+    height = canvas.clientHeight || window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     cell = width < 760 ? 6 : 8;
     cols = Math.ceil(width / cell);
@@ -258,8 +258,13 @@ export function createWave(canvas) {
   // Phones drop the graphics context when memory is short: stop, then rebuild when it returns
   const onLost = (e) => { e.preventDefault(); cancelAnimationFrame(frameId); };
   const onScroll = () => measure();
+  // A phone's address bar fires resize while scrolling, but the canvas keeps its size
+  const onResize = () => {
+    if (window.innerWidth !== width || canvas.clientHeight !== height) resize();
+    else measure();
+  };
   const listeners = [
-    [window, 'resize', resize],
+    [window, 'resize', onResize],
     [window, 'scroll', onScroll, { passive: true }],
     [window, 'pointermove', onPointerMove, { passive: true }],
     [window, 'pointerdown', onPointerDown, { passive: true }],
