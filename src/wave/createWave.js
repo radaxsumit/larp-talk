@@ -59,7 +59,8 @@ export function createWave(canvas) {
   let wavePass, dotsPass, framebuffer;
   let elements = null;
   let zones = [...OFFSCREEN, ...OFFSCREEN, ...OFFSCREEN];
-  let frameId, last = 0, pointer = null;
+  let frameId, last = 0, pointer = null, focused = null;
+  const tilt = { x: 0, y: 0, toX: 0, toY: 0, rest: null };
 
   function init() {
     if (!gl) return;
@@ -68,7 +69,7 @@ export function createWave(canvas) {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    wavePass = createProgram(gl, WAVE, ['uSize', 'uTime', 'uCell', 'uWord', 'uFill', 'uZones', 'uDim', 'uRipples', 'uText', 'uPush']);
+    wavePass = createProgram(gl, WAVE, ['uSize', 'uTime', 'uCell', 'uWord', 'uFill', 'uZones', 'uDim', 'uRipples', 'uTilt', 'uText', 'uPush']);
     dotsPass = createProgram(gl, DOTS, ['uSize', 'uGrid', 'uDpr', 'uCell', 'uColour']);
 
     const [, , colour] = [TEXT_UNIT, PUSH_UNIT, COLOUR_UNIT].map((unit) => {
@@ -152,6 +153,10 @@ export function createWave(canvas) {
 
   function measure() {
     if (!elements) return;
+    if (focused) {
+      zones = [...OFFSCREEN, ...boundsOf([focused], 40), ...OFFSCREEN];
+      return;
+    }
     zones = [
       ...boundsOf([...elements.word.children]),
       ...boundsOf([elements.copy]),
@@ -164,10 +169,10 @@ export function createWave(canvas) {
     ripples[rippleIndex++ % ripples.length] = [x, y, 0];
   }
 
-  function onPointerMove(e) {
+  function pushTo(e, strength) {
     if (pointer && !still) {
-      const dx = e.clientX - pointer.x;
-      const dy = e.clientY - pointer.y;
+      const dx = (e.clientX - pointer.x) * strength;
+      const dy = (e.clientY - pointer.y) * strength;
       const gx = (e.clientX / width) * GX;
       const gy = (e.clientY / height) * GY;
       for (let j = Math.max(0, Math.floor(gy - 6)); j < Math.min(GY, gy + 6); j++) {
@@ -180,6 +185,22 @@ export function createWave(canvas) {
       }
     }
     pointer = { x: e.clientX, y: e.clientY };
+  }
+
+  // Touch events keep coming while the page scrolls; pointer events stop
+  const onPointerMove = (e) => { if (e.pointerType !== 'touch') pushTo(e, 1); };
+  const onTouchMove = (e) => pushTo(e.touches[0], 2);
+
+  /** Leaning the phone slides the wave. However it is being held becomes the new resting point. */
+  function onTilt(e) {
+    if (still || e.gamma === null) return;
+    tilt.rest ??= { x: e.gamma, y: e.beta };
+    const dx = e.gamma - tilt.rest.x;
+    const dy = e.beta - tilt.rest.y;
+    tilt.rest.x += dx * 0.01;
+    tilt.rest.y += dy * 0.01;
+    tilt.toX = clamp1(dx / 30) * 0.22;
+    tilt.toY = clamp1(dy / 30) * 0.22;
   }
 
   function onPointerDown(e) {
@@ -218,6 +239,8 @@ export function createWave(canvas) {
     now.energy += ((state.drawing ? 1 : 0) - now.energy) * ease(state.drawing ? 6 : 1.6);
     now.word += ((state.drawing ? 1 : 0) - now.word) * ease(state.drawing ? 14 : 7);
     now.fill += (state.fill - now.fill) * ease(2.5);
+    tilt.x += (tilt.toX - tilt.x) * ease(5);
+    tilt.y += (tilt.toY - tilt.y) * ease(5);
     for (const r of ripples) r[2] = Math.min(r[2] + dt, 9);
     flow(dt);
 
@@ -233,7 +256,8 @@ export function createWave(canvas) {
     gl.uniform1f(wavePass.uWord, now.word);
     gl.uniform1f(wavePass.uFill, now.fill);
     gl.uniform4fv(wavePass.uZones, zones);
-    gl.uniform3f(wavePass.uDim, 0.2, 0.1, state.live ? 0.12 : 0.3);
+    gl.uniform3f(wavePass.uDim, 0.2, focused ? 0.2 : 0.1, state.live ? 0.12 : 0.3);
+    gl.uniform2f(wavePass.uTilt, tilt.x, tilt.y);
     gl.uniform3fv(wavePass.uRipples, ripples.flat());
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -268,6 +292,8 @@ export function createWave(canvas) {
     [window, 'scroll', onScroll, { passive: true }],
     [window, 'pointermove', onPointerMove, { passive: true }],
     [window, 'pointerdown', onPointerDown, { passive: true }],
+    [window, 'touchmove', onTouchMove, { passive: true }],
+    [window, 'deviceorientation', onTilt],
     [canvas, 'webglcontextlost', onLost],
     [canvas, 'webglcontextrestored', start]
   ];
@@ -279,6 +305,8 @@ export function createWave(canvas) {
     supported: Boolean(gl),
     layout,
     ripple,
+    /** Keep the wave dark behind one element instead of the topic; null goes back */
+    focus(element) { focused = element; measure(); },
     set: (next) => Object.assign(state, next),
     destroy() {
       cancelAnimationFrame(frameId);

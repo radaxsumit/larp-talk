@@ -24,6 +24,11 @@ export const setMuted = (muted) => {
 
 export const getMuted = () => isMuted;
 
+// A light tap you can feel, on phones that support it. Follows the sound setting.
+export const haptic = (pattern) => {
+  if (!isMuted) navigator.vibrate?.(pattern);
+};
+
 // 1. Mechanical Ticker Click (Filtered Noise Burst)
 export const playMechanicalTick = (progress = 0) => {
   if (isMuted) return;

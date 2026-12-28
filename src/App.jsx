@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import StarControl from './components/StarControl';
 import HelpDialog from './components/HelpDialog';
+import NichePicker from './components/NichePicker';
+import Tabs from './components/Tabs';
 import { ARC, INSTAGRAM_URL, MINUTES, MODES } from './constants';
 import { NICHES, TOPICS } from './data/topics';
 import { useRound } from './hooks/useRound';
-import { getMuted, playClick, playLandingChime, playMechanicalTick, setMuted } from './utils/soundEffects';
+import { getMuted, haptic, playClick, playLandingChime, playMechanicalTick, setMuted } from './utils/soundEffects';
 import { createWave } from './wave/createWave';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const MODE_TABS = MODES.map(({ id, label }) => ({ id, label }));
+const MINUTE_TABS = MINUTES.map((n) => ({ id: n, label: `${n} min` }));
 const formatTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function phaseText({ stage, paused, spoken, total }) {
@@ -25,6 +29,7 @@ export default function App() {
   const [drawing, setDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [ledReady, setLedReady] = useState(false);
   const { round, start: startRound, advance, togglePause, reset } = useRound();
 
@@ -74,6 +79,7 @@ export default function App() {
       if (progress === 1) {
         setTopic(goal);
         playLandingChime();
+        haptic([12, 50, 22]);
         // Hold the final word on the LEDs for a beat before the sharp type takes over
         drawTimeout.current = setTimeout(() => {
           setDrawing(false);
@@ -87,6 +93,7 @@ export default function App() {
         shown = index;
         setTopic(pick(pool));
         playMechanicalTick(progress);
+        haptic(5);
       }
       drawFrame.current = requestAnimationFrame(step);
     };
@@ -105,6 +112,8 @@ export default function App() {
   const start = () => {
     if (drawing || live) return;
     playClick();
+    haptic(18);
+    waveRef.current?.ripple(window.innerWidth / 2, window.innerHeight - 60);
     startRound(minutes * 60, mode === 'deep_thinker');
   };
   // Focus lands on Pause, so a stray Space pauses rather than ends the round
@@ -114,6 +123,25 @@ export default function App() {
     pauseRef.current?.focus({ preventScroll: true });
   }, [live]);
 
+  /** Every choice in the control bar sends a ripple up through the wave */
+  const choose = (set) => (id, el) => {
+    const box = el.getBoundingClientRect();
+    playClick();
+    haptic(8);
+    set(id);
+    waveRef.current?.ripple(box.left + box.width / 2, box.top - 20);
+  };
+
+  const pickNiche = (id, box) => {
+    setNiche(id);
+    waveRef.current?.ripple(box.left + box.width / 3, box.top + box.height / 2);
+    // Let the chosen category stand alone for a beat, then draw from it
+    drawTimeout.current = setTimeout(() => {
+      setPicking(false);
+      draw(0.3, id);
+    }, 240);
+  };
+
   const toggleMute = () => {
     setMuted(!muted);
     setMutedState(!muted);
@@ -122,7 +150,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (helpOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('select')) return;
+      if (helpOpen || picking || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
       if (e.code === 'Space' && !e.target.closest?.('button, a')) {
         e.preventDefault();
@@ -141,7 +169,7 @@ export default function App() {
   return (
     <>
       <canvas ref={canvasRef} className="wave" aria-hidden="true" />
-      <div className={`app${drawing ? ' is-drawing' : ''}${ledReady ? ' has-led' : ''}`}>
+      <div className={`app${drawing ? ' is-drawing' : ''}${ledReady ? ' has-led' : ''}${picking ? ' is-picking' : ''}`}>
         <header>
           <div className="brand">
             LarpTalk
@@ -202,28 +230,29 @@ export default function App() {
           </footer>
         ) : (
           <footer>
-            <div className="set" role="group" aria-label="Mode">
-              {MODES.map((m) => (
-                <button key={m.id} aria-pressed={m.id === mode} onClick={() => { playClick(); setMode(m.id); }}>{m.label}</button>
-              ))}
-            </div>
-            <select
-              aria-label="Topic category"
-              value={niche}
+            <Tabs label="Mode" options={MODE_TABS} value={mode} onChange={choose(setMode)} />
+            <button
+              className="niche-button"
+              aria-haspopup="dialog"
+              aria-expanded={picking}
               disabled={drawing}
-              onChange={(e) => { setNiche(e.target.value); draw(0.3, e.target.value); }}
+              onClick={() => { playClick(); haptic(8); window.scrollTo(0, 0); setPicking(true); }}
             >
-              {NICHES.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
-            </select>
-            <div className="set" role="group" aria-label="Speaking time">
-              {MINUTES.map((n) => (
-                <button key={n} aria-pressed={n === minutes} onClick={() => { playClick(); setMinutes(n); }}>{n} min</button>
-              ))}
-            </div>
+              <span key={niche}>{niche === 'all' ? NICHES[0].label : NICHES.find((n) => n.id === niche).label.split(' ')[0]}</span>
+              <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 6 1.5l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+            </button>
+            <Tabs label="Speaking time" options={MINUTE_TABS} value={minutes} onChange={choose(setMinutes)} />
             <button className="go" disabled={drawing} onClick={start}>Start speaking</button>
           </footer>
         )}
       </div>
+      <NichePicker
+        open={picking}
+        value={niche}
+        onPick={pickNiche}
+        onClose={() => setPicking(false)}
+        onReady={(el) => waveRef.current?.focus(el)}
+      />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

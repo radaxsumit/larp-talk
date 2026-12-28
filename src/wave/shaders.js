@@ -13,12 +13,13 @@ uniform float uTime, uCell, uWord, uFill;
 uniform vec4 uZones[3];    // areas kept dark for type: centre xy, half size
 uniform vec3 uDim;         // how bright the wave may be inside each zone
 uniform vec3 uRipples[3];  // x, y, age in seconds
+uniform vec2 uTilt;        // how far the phone leans
 uniform sampler2D uText, uPush;
 ${BOX}
 float band(float x) { float v = .5 + .5 * cos(x); return v * v * v; }
 
 void main() {
-  vec2 c = gl_FragCoord.xy * uCell, p = c / 900.;
+  vec2 c = gl_FragCoord.xy * uCell, p = c / 900. - uTilt;
 
   // Pointer push, then click ripples
   p -= (texture2D(uPush, c / uSize).rg - .502) * .9;
