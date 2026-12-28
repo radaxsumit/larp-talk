@@ -145,11 +145,3 @@ export const playClick = () => {
     osc.stop(now + 0.04);
   } catch (e) {}
 };
-
-export const playDing = () => {
-  playLandingChime();
-};
-
-export const playPop = () => {
-  playClick();
-};

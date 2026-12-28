@@ -366,18 +366,3 @@ export const TOPICS = [
     }
   }
 ];
-
-export const FILLER_WORDS = [
-  'um',
-  'uh',
-  'like',
-  'literally',
-  'basically',
-  'actually',
-  'you know',
-  'kinda',
-  'sort of',
-  'so yeah',
-  'honestly',
-  'i mean'
-];
