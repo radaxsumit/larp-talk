@@ -75,6 +75,14 @@ npm run preview
 
 The output will be generated inside the `dist/` directory.
 
+### Docker
+
+```bash
+docker compose up -d --build
+```
+
+Serves the site at `http://localhost:8080` from a small non-root nginx container. Change the first number in `docker-compose.yml` (`"8080:8080"`) to use another port.
+
 ---
 
 ## 📁 Project Structure

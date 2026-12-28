@@ -1,0 +1,8 @@
+services:
+  larptalk:
+    build: .
+    image: larptalk
+    container_name: larptalk
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
